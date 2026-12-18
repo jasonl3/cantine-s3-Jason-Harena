@@ -33,7 +33,7 @@ Flight::route('POST /reserver', function () {
     $message = null;
     $type = 'succes';
 
-    if ($client === '') {
+    if (trim($client) === '') {
         $message = 'R1 : le nom du client est obligatoire.';
         $type = 'erreur';
     }
