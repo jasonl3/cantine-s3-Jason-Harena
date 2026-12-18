@@ -28,8 +28,13 @@ Flight::route('POST /reserver', function () {
     $donnees = Flight::request()->data->getData();
 
     $client = $donnees['client'] ?? '';
+    $menu = $donnees['menu'] ?? '';
     $couverts = $donnees['couverts'] ?? '';
     $dateJour = $donnees['date_jour'] ?? '2026-03-02';
+
+    $stmt = $pdo->prepare('SELECT 1 FROM menus WHERE code = :code');
+    $stmt->execute([':code' => $menu]);
+    $menuExiste = $stmt->fetchColumn() !== false;
 
     $message = null;
     $type = 'succes';
