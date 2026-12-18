@@ -62,6 +62,9 @@ Flight::route('POST /reserver', function () {
     } elseif ($dateFin < $dateDebut) {
         $message = 'R2 : la date de fin ne peut pas être avant la date de début.';
         $type = 'erreur';
+    } elseif ((int) $debut->diff($fin)->format('%a') + 1 > 5) {
+        $message = 'R2 : la durée est de 5 jours au maximum (premier et dernier jour compris).';
+        $type = 'erreur';
     }else {
         $insertion = $pdo->prepare(
             "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
