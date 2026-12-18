@@ -89,7 +89,7 @@ Cherchez une méthode avec `intdiv` ou avec `%` (le reste de la division), puis 
 ### Niveau 1
 
 1. Les contrôles du navigateur (champ « nombre », champ « date », liste déroulante) ne protègent que l'écran. On peut les contourner en modifiant la page avec « Inspecter », ou en envoyant la requête directement avec curl ou un autre outil : le serveur reçoit alors n'importe quelle valeur. Nous l'avons vu avec le menu : la liste ne propose que « classique » et « zebu », mais en remplaçant la valeur par « poulet » le serveur a reçu un menu inconnu. Seul le contrôle en PHP est sûr, car il est fait juste avant l'enregistrement dans la base. Les contrôles du navigateur restent utiles pour aider l'utilisateur, mais ils ne remplacent pas ceux du serveur
-2. 
+2. La règle est appliquée dans la requête de R4, dans la route POST /reserver de public/index.php : la clause WHERE statut = 'confirmee' ne garde que les réservations confirmées quand on additionne les couverts d'un jour. Si on l'oubliait, les réservations annulées seraient comptées comme si elles étaient encore là. Mme Hanta verrait des refus « plus assez de places » alors que la cuisine a de la place. Par exemple le 10 mars, le Collège Andohalo (80) a une réservation confirmée et Rasoa Hanta (50) une réservation annulée : une demande de 40 couverts serait refusée (80 + 50 + 40 = 170) au lieu d'être acceptée (80 + 40 = 120). Elle perdrait des clients sans le savoir
 3. 
 
 ### Niveau 2
