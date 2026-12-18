@@ -47,6 +47,9 @@ Flight::route('POST /reserver', function () {
     elseif (!ctype_digit($couverts) || (int) $couverts < 1 || (int) $couverts > 50) {
         $message = 'R1 : le nombre de couverts doit être un entier de 1 à 50.';
         $type = 'erreur';
+    } elseif (!$menuExiste) {
+        $message = "R1 : ce menu n'existe pas.";
+        $type = 'erreur';
     }
 
     Flight::render('accueil', [
