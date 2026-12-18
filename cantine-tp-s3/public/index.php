@@ -39,7 +39,7 @@ Flight::route('POST /reserver', function () {
         $message = 'R1 : le nom du client doit contenir de 1 à 40 caractères.';
         $type = 'erreur';
     }
-    elseif ((int) $couverts < 1) {
+    elseif ((int) $couverts < 1 || (int) $couverts > 50) {
         $message = 'R1 : le nombre de couverts doit être un entier de 1 à 50.';
         $type = 'erreur';
     }
