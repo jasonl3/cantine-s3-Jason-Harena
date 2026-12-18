@@ -4,10 +4,10 @@
 
 | | Nom et prénom | Numéro d'étudiant | Identifiant GitHub ou GitLab |
 |---|---|---|---|
-| Étudiant A | | ETU | |
-| Étudiant B | | ETU | |
+| STEVE-MICHEL Ny Kiady Mahery Jason | | ETU004666 | jasonl3(github)|
+| RAKOTOSON Rovaniaina Harena | | ETU004958 |Rovaniainaklaus-cmyk(github) |
 
-Adresse du dépôt public : 
+Adresse du dépôt public : https://github.com/jasonl3/cantine-s3-STEVE-RAKOTOSON.git
 
 ---
 
