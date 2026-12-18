@@ -36,6 +36,7 @@ Flight::route('POST /reserver', function () {
 
     $debut = DateTime::createFromFormat('!Y-m-d', $dateDebut);
     $fin = DateTime::createFromFormat('!Y-m-d', $dateFin);
+    $jour = DateTime::createFromFormat('!Y-m-d', $dateJour);
     $datesValides = $debut !== false && $debut->format('Y-m-d') === $dateDebut && $fin !== false && $fin->format('Y-m-d') === $dateFin;
 
     $stmt = $pdo->prepare('SELECT 1 FROM menus WHERE code = :code');
@@ -65,7 +66,10 @@ Flight::route('POST /reserver', function () {
     } elseif ((int) $debut->diff($fin)->format('%a') + 1 > 5) {
         $message = 'R2 : la durée est de 5 jours au maximum (premier et dernier jour compris).';
         $type = 'erreur';
-    }else {
+    } elseif ((int) $jour->diff($debut)->format('%r%a') < 2) {
+        $message = 'R3 : le premier jour doit être au moins 2 jours après la date du jour.';
+        $type = 'erreur';
+    } else {
         $insertion = $pdo->prepare(
             "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
              VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation)"
