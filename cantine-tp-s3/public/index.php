@@ -23,5 +23,28 @@ Flight::route('GET /', function () {
 });
 
 // Vos routes sont à ajouter ici, avant Flight::start() (voir ENONCE.md).
+Flight::route('POST /reserver', function () {
+    $pdo = Database::connexion();
+    $donnees = Flight::request()->data->getData();
 
+    $client = $donnees['client'] ?? '';
+    $dateJour = $donnees['date_jour'] ?? '2026-03-02';
+
+    $message = null;
+    $type = 'succes';
+
+    if ($client === '') {
+        $message = 'R1 : le nom du client est obligatoire.';
+        $type = 'erreur';
+    }
+
+    Flight::render('accueil', [
+        'reservations' => $pdo->query('SELECT * FROM reservations ORDER BY date_debut, id')->fetchAll(),
+        'menus' => $pdo->query('SELECT code, libelle, prix FROM menus ORDER BY prix')->fetchAll(),
+        'message' => $message,
+        'type' => $type,
+        'saisie' => $donnees,
+        'dateJour' => $dateJour,
+    ]);
+});
 Flight::start();
