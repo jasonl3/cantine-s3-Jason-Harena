@@ -52,7 +52,10 @@ Flight::route('POST /reserver', function () {
     } elseif (!$menuExiste) {
         $message = "R1 : ce menu n'existe pas.";
         $type = 'erreur';
-    } else {
+    } elseif ($dateFin < $dateDebut) {
+        $message = 'R2 : la date de fin ne peut pas être avant la date de début.';
+        $type = 'erreur';
+    }else {
         $insertion = $pdo->prepare(
             "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
              VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation)"
