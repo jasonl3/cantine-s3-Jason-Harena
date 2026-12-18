@@ -28,6 +28,7 @@ Flight::route('POST /reserver', function () {
     $donnees = Flight::request()->data->getData();
 
     $client = $donnees['client'] ?? '';
+    $couverts = $donnees['couverts'] ?? '';
     $dateJour = $donnees['date_jour'] ?? '2026-03-02';
 
     $message = null;
@@ -36,6 +37,10 @@ Flight::route('POST /reserver', function () {
     $longueur = mb_strlen(trim($client));
     if ($longueur < 1 || $longueur > 40) {
         $message = 'R1 : le nom du client doit contenir de 1 à 40 caractères.';
+        $type = 'erreur';
+    }
+    elseif ((int) $couverts < 1) {
+        $message = 'R1 : le nombre de couverts doit être un entier de 1 à 50.';
         $type = 'erreur';
     }
 
