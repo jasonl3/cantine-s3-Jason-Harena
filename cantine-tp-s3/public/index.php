@@ -34,6 +34,10 @@ Flight::route('POST /reserver', function () {
     $dateFin = $donnees['date_fin'] ?? '';
     $dateJour = $donnees['date_jour'] ?? '2026-03-02';
 
+    $debut = DateTime::createFromFormat('!Y-m-d', $dateDebut);
+    $fin = DateTime::createFromFormat('!Y-m-d', $dateFin);
+    $datesValides = $debut !== false && $debut->format('Y-m-d') === $dateDebut && $fin !== false && $fin->format('Y-m-d') === $dateFin;
+
     $stmt = $pdo->prepare('SELECT 1 FROM menus WHERE code = :code');
     $stmt->execute([':code' => $menu]);
     $menuExiste = $stmt->fetchColumn() !== false;
@@ -51,6 +55,9 @@ Flight::route('POST /reserver', function () {
         $type = 'erreur';
     } elseif (!$menuExiste) {
         $message = "R1 : ce menu n'existe pas.";
+        $type = 'erreur';
+    } elseif (!$datesValides) {
+        $message = 'R2 : les dates doivent être au format AAAA-MM-JJ et exister.';
         $type = 'erreur';
     } elseif ($dateFin < $dateDebut) {
         $message = 'R2 : la date de fin ne peut pas être avant la date de début.';
