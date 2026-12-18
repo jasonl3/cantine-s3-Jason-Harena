@@ -33,8 +33,9 @@ Flight::route('POST /reserver', function () {
     $message = null;
     $type = 'succes';
 
-    if (trim($client) === '') {
-        $message = 'R1 : le nom du client est obligatoire.';
+    $longueur = mb_strlen(trim($client));
+    if ($longueur < 1 || $longueur > 40) {
+        $message = 'R1 : le nom du client doit contenir de 1 à 40 caractères.';
         $type = 'erreur';
     }
 
