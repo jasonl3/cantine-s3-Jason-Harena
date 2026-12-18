@@ -30,6 +30,8 @@ Flight::route('POST /reserver', function () {
     $client = $donnees['client'] ?? '';
     $menu = $donnees['menu'] ?? '';
     $couverts = $donnees['couverts'] ?? '';
+    $dateDebut = $donnees['date_debut'] ?? '';
+    $dateFin = $donnees['date_fin'] ?? '';
     $dateJour = $donnees['date_jour'] ?? '2026-03-02';
 
     $stmt = $pdo->prepare('SELECT 1 FROM menus WHERE code = :code');
@@ -50,6 +52,20 @@ Flight::route('POST /reserver', function () {
     } elseif (!$menuExiste) {
         $message = "R1 : ce menu n'existe pas.";
         $type = 'erreur';
+    } else {
+        $insertion = $pdo->prepare(
+            "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+             VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation)"
+        );
+        $insertion->execute([
+            ':client' => trim($client),
+            ':menu' => $menu,
+            ':couverts' => (int) $couverts,
+            ':date_debut' => $dateDebut,
+            ':date_fin' => $dateFin,
+            ':date_reservation' => $dateJour,
+        ]);
+        $message = 'Réservation enregistrée.';
     }
 
     Flight::render('accueil', [
