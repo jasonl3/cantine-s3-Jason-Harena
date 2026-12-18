@@ -70,19 +70,39 @@ Flight::route('POST /reserver', function () {
         $message = 'R3 : le premier jour doit être au moins 2 jours après la date du jour.';
         $type = 'erreur';
     } else {
-        $insertion = $pdo->prepare(
-            "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
-             VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation)"
+        $requete = $pdo->prepare(
+            "SELECT COALESCE(SUM(couverts), 0) FROM reservations
+             WHERE statut = 'confirmee' AND date_debut <= :jour AND date_fin >= :jour"
         );
-        $insertion->execute([
-            ':client' => trim($client),
-            ':menu' => $menu,
-            ':couverts' => (int) $couverts,
-            ':date_debut' => $dateDebut,
-            ':date_fin' => $dateFin,
-            ':date_reservation' => $dateJour,
-        ]);
-        $message = 'Réservation enregistrée.';
+        $jourDepasse = null;
+        $jourCourant = clone $debut;
+        while ($jourCourant <= $fin) {
+            $requete->execute([':jour' => $jourCourant->format('Y-m-d')]);
+            if ((int) $requete->fetchColumn() + (int) $couverts > 120) {
+                $jourDepasse = $jourCourant->format('Y-m-d');
+                break;
+            }
+            $jourCourant->modify('+1 day');
+        }
+
+        if ($jourDepasse !== null) {
+            $message = 'R4 : plus assez de places le ' . $jourDepasse . ' (maximum 120 couverts par jour).';
+            $type = 'erreur';
+        } else {
+            $insertion = $pdo->prepare(
+                "INSERT INTO reservations (client, menu, couverts, date_debut, date_fin, montant, statut, date_reservation)
+                 VALUES (:client, :menu, :couverts, :date_debut, :date_fin, 0, 'confirmee', :date_reservation)"
+            );
+            $insertion->execute([
+                ':client' => trim($client),
+                ':menu' => $menu,
+                ':couverts' => (int) $couverts,
+                ':date_debut' => $dateDebut,
+                ':date_fin' => $dateFin,
+                ':date_reservation' => $dateJour,
+            ]);
+            $message = 'Réservation enregistrée.';
+        }
     }
 
     Flight::render('accueil', [
